@@ -1,0 +1,568 @@
+<div class="admin-dashboard">
+
+  <!-- ═══════════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════════ -->
+  <div class="admin-header">
+    <div class="header-left">
+      <h1 class="admin-title">Admin Control Panel</h1>
+      <p class="admin-subtitle">Full system oversight · User management · Request approvals</p>
+    </div>
+    <div class="header-right">
+      <div class="stat-pill" *ngIf="stats">
+        <span class="pill-num">{{ stats.total }}</span>
+        <span class="pill-label">Total Requests</span>
+      </div>
+      <div class="stat-pill accent" *ngIf="stats">
+        <span class="pill-num">{{ stats.open }}</span>
+        <span class="pill-label">Open</span>
+      </div>
+      <div class="stat-pill success" *ngIf="stats">
+        <span class="pill-num">{{ stats.resolved }}</span>
+        <span class="pill-label">Resolved</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TABS
+  ════════════════════════════════════════════════ -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab === 'overview'"  (click)="setTab('overview')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'requests'" (click)="setTab('requests')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Requests
+      <span class="tab-count" *ngIf="reqTotal > 0">{{ reqTotal }}</span>
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'users'"    (click)="setTab('users')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Users
+      <span class="tab-count" *ngIf="userTotal > 0">{{ userTotal }}</span>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB: OVERVIEW
+  ════════════════════════════════════════════════ -->
+  <div class="tab-content" *ngIf="activeTab === 'overview'">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" *ngIf="stats">
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-total">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.total }}</span>
+          <span class="kpi-label">Total Requests</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-open">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.open }}</span>
+          <span class="kpi-label">Open</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-progress">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.inProgress }}</span>
+          <span class="kpi-label">In Progress</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-resolved">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.resolved }}</span>
+          <span class="kpi-label">Resolved</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-closed">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.closed }}</span>
+          <span class="kpi-label">Closed</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-users">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ userTotal }}</span>
+          <span class="kpi-label">Total Users</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row" *ngIf="stats">
+
+      <!-- Status Breakdown -->
+      <div class="chart-card">
+        <h3 class="chart-title">Request Status Breakdown</h3>
+        <div class="donut-wrap">
+          <div class="donut-chart">
+            <svg viewBox="0 0 100 100" class="donut-svg">
+              <circle cx="50" cy="50" r="35" fill="none" stroke="var(--clr-surface-2)" stroke-width="12"/>
+              <!-- Open -->
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#f59e0b" stroke-width="12"
+                [attr.stroke-dasharray]="(stats.total ? (stats.open / stats.total * 220) : 0) + ' 220'"
+                stroke-dashoffset="55" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div class="donut-center">
+              <span class="donut-num">{{ stats.total }}</span>
+              <span class="donut-sub">Total</span>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Open <strong>{{ stats.open }}</strong></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#6366f1"></span>In Progress <strong>{{ stats.inProgress }}</strong></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Resolved <strong>{{ stats.resolved }}</strong></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#64748b"></span>Closed <strong>{{ stats.closed }}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Bar Chart -->
+      <div class="chart-card">
+        <h3 class="chart-title">Requests by Section</h3>
+        <div class="bar-chart" *ngIf="stats.sectionStats?.length">
+          <div class="bar-row" *ngFor="let s of stats.sectionStats">
+            <span class="bar-label">{{ s._id }}</span>
+            <div class="bar-track">
+              <div class="bar-fill section-bar" [style.width]="getBarWidth(s.count, maxSectionCount)"></div>
+            </div>
+            <span class="bar-value">{{ s.count }}</span>
+          </div>
+        </div>
+        <p class="chart-empty" *ngIf="!stats.sectionStats?.length">No data</p>
+      </div>
+
+      <!-- Priority Chart -->
+      <div class="chart-card">
+        <h3 class="chart-title">Requests by Priority</h3>
+        <div class="priority-chart" *ngIf="stats.priorityStats?.length">
+          <div class="priority-row" *ngFor="let p of stats.priorityStats">
+            <span class="priority-badge" [ngClass]="getPriorityClass(p._id)">{{ p._id | uppercase }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [ngClass]="'pbar-' + p._id" [style.width]="getBarWidth(p.count, stats.total)"></div>
+            </div>
+            <span class="bar-value">{{ p.count }}</span>
+          </div>
+        </div>
+        <p class="chart-empty" *ngIf="!stats.priorityStats?.length">No data</p>
+      </div>
+
+    </div>
+
+    <!-- Quick Pending Approvals -->
+    <div class="pending-section">
+      <div class="section-header">
+        <h3>Pending Approvals <span class="badge-count">Resolved → needs close</span></h3>
+        <button class="btn-link" (click)="setTab('requests'); reqStatusFilter = 'resolved'; onReqFilterChange()">
+          View all →
+        </button>
+      </div>
+      <p class="pending-hint">Requests marked <em>Resolved</em> by tech are waiting for your approval to close.</p>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB: REQUESTS
+  ════════════════════════════════════════════════ -->
+  <div class="tab-content" *ngIf="activeTab === 'requests'">
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search title or ID…" (input)="onReqSearch($any($event.target).value)" class="search-input">
+      </div>
+      <div class="filter-row">
+        <select [(ngModel)]="reqStatusFilter"   (ngModelChange)="onReqFilterChange()" class="filter-sel">
+          <option value="all">All Status</option>
+          <option value="open">Open</option>
+          <option value="assigned">Assigned</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select [(ngModel)]="reqSectionFilter"  (ngModelChange)="onReqFilterChange()" class="filter-sel">
+          <option value="all">All Sections</option>
+          <option value="BINI">BINI</option>
+          <option value="W2F">W2F</option>
+          <option value="General">General</option>
+        </select>
+        <select [(ngModel)]="reqPriorityFilter" (ngModelChange)="onReqFilterChange()" class="filter-sel">
+          <option value="all">All Priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="requestsLoading">
+      <div class="spinner"></div><p>Loading requests…</p>
+    </div>
+
+    <div class="error-bar" *ngIf="requestsError">{{ requestsError }}</div>
+
+    <div class="table-wrap" *ngIf="!requestsLoading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Title</th><th>Section</th><th>Priority</th>
+            <th>Status</th><th>Submitted By</th><th>Assigned To</th><th>Created</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let req of filteredRequests">
+            <td><code class="id-code">{{ req._id | slice:0:8 }}…</code></td>
+            <td class="cell-title">
+              <strong>{{ req.title }}</strong>
+              <span class="cell-sub">{{ req.description | slice:0:45 }}…</span>
+            </td>
+            <td><span class="section-badge">{{ req.section }}</span></td>
+            <td><span [ngClass]="getPriorityClass(req.priority)" class="priority-badge">{{ req.priority | uppercase }}</span></td>
+            <td><span [ngClass]="getStatusClass(req.status)" class="status-badge">{{ formatStatus(req.status) }}</span></td>
+            <td>{{ req.createdBy?.name || '—' }}</td>
+            <td>{{ req.assignedTo?.name || '—' }}</td>
+            <td class="cell-date">
+              <span>{{ formatDate(req.createdAt) }}</span>
+              <span class="cell-sub">{{ getTimeElapsed(req.createdAt) }}</span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-icon" (click)="viewRequest(req)" title="View">→</button>
+                <button class="btn-icon btn-approve" (click)="approveRequest(req)" title="Approve & Close"
+                        *ngIf="req.status === 'resolved'">✓ Close</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredRequests.length === 0">
+            <td colspan="9" class="empty-state">No requests found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="!requestsLoading && reqTotalPages > 1">
+      <button (click)="reqGoToPage(reqPage - 1)" [disabled]="reqPage === 1" class="pg-btn">← Prev</button>
+      <div class="pg-pages">
+        <button *ngFor="let p of reqPagination" (click)="reqGoToPage(+p)"
+                [class.active]="p === reqPage" [disabled]="p === '...'" class="pg-page">{{ p }}</button>
+      </div>
+      <button (click)="reqGoToPage(reqPage + 1)" [disabled]="reqPage === reqTotalPages" class="pg-btn">Next →</button>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB: USERS
+  ════════════════════════════════════════════════ -->
+  <div class="tab-content" *ngIf="activeTab === 'users'">
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search name or email…" (input)="onUserSearch($any($event.target).value)" class="search-input">
+      </div>
+      <div class="filter-row">
+        <select [(ngModel)]="userRoleFilter" (ngModelChange)="onUserFilterChange()" class="filter-sel">
+          <option value="all">All Roles</option>
+          <option value="layer1">Requester</option>
+          <option value="layer2">Tech Support</option>
+          <option value="layer3">Admin</option>
+        </select>
+        <!-- ADD USER BUTTON with dropdown -->
+        <div class="add-user-wrap">
+          <button class="btn-primary" (click)="openAddUserModal('single')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add User
+          </button>
+          <button class="btn-secondary" (click)="openAddUserModal('bulk')" title="Bulk import via CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Bulk CSV
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="usersLoading">
+      <div class="spinner"></div><p>Loading users…</p>
+    </div>
+
+    <div class="error-bar" *ngIf="usersError">{{ usersError }}</div>
+
+    <div class="table-wrap" *ngIf="!usersLoading">
+      <table class="data-table">
+        <thead>
+          <tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar">{{ getInitials(user.name) }}</div>
+                <span>{{ user.name }}</span>
+              </div>
+            </td>
+            <td class="email-cell">{{ user.email }}</td>
+            <td><span [ngClass]="getRoleBadgeClass(user.role)" class="role-badge">{{ getRoleLabel(user.role) }}</span></td>
+            <td class="cell-date">
+              <span>{{ formatDate(user.createdAt) }}</span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-icon" (click)="openEditRole(user)" title="Edit Role">✎</button>
+                <button class="btn-icon btn-danger" (click)="confirmDeleteUser(user)" title="Delete"
+                        *ngIf="user.role !== 'layer3'">✕</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="users.length === 0">
+            <td colspan="5" class="empty-state">No users found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="!usersLoading && userTotalPages > 1">
+      <button (click)="userGoToPage(userPage - 1)" [disabled]="userPage === 1" class="pg-btn">← Prev</button>
+      <div class="pg-pages">
+        <button *ngFor="let p of userPagination" (click)="userGoToPage(+p)"
+                [class.active]="p === userPage" [disabled]="p === '...'" class="pg-page">{{ p }}</button>
+      </div>
+      <button (click)="userGoToPage(userPage + 1)" [disabled]="userPage === userTotalPages" class="pg-btn">Next →</button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MODAL: ADD USER (Single + Bulk tabs)
+════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" *ngIf="showAddUserModal" (click)="closeAddUserModal()">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Add User</h2>
+      <button class="btn-close" (click)="closeAddUserModal()">×</button>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="modal-tabs">
+      <button [class.active]="addUserMode === 'single'" (click)="addUserMode = 'single'; resetAddUserForm()">
+        Single User
+      </button>
+      <button [class.active]="addUserMode === 'bulk'" (click)="addUserMode = 'bulk'; resetAddUserForm()">
+        Bulk CSV Import
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- ── SINGLE USER FORM ── -->
+      <div *ngIf="addUserMode === 'single'">
+        <div class="success-bar" *ngIf="addUserSuccess">{{ addUserSuccess }}</div>
+        <div class="error-bar"   *ngIf="addUserError">{{ addUserError }}</div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Full Name</label>
+            <input [(ngModel)]="newUser.name" type="text" placeholder="John Doe" class="form-input">
+          </div>
+          <div class="form-field">
+            <label>Email</label>
+            <input [(ngModel)]="newUser.email" type="email" placeholder="john@example.com" class="form-input">
+          </div>
+          <div class="form-field">
+            <label>Password</label>
+            <input [(ngModel)]="newUser.password" type="password" placeholder="Min 6 characters" class="form-input">
+          </div>
+          <div class="form-field">
+            <label>Role</label>
+            <select [(ngModel)]="newUser.role" class="form-input">
+              <option value="layer1">Requester (Layer 1)</option>
+              <option value="layer2">Tech Support (Layer 2)</option>
+              <option value="layer3">Admin (Layer 3)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BULK CSV FORM ── -->
+      <div *ngIf="addUserMode === 'bulk'">
+        <div class="csv-info">
+          <p>Upload a CSV file with columns: <code>name, email, password, role</code></p>
+          <p>Valid roles: <code>layer1</code> (Requester) · <code>layer2</code> (Tech Support) · <code>layer3</code> (Admin)</p>
+          <button class="btn-link" (click)="downloadCsvTemplate()">↓ Download template CSV</button>
+        </div>
+
+        <div class="error-bar" *ngIf="csvError">{{ csvError }}</div>
+
+        <div class="file-drop">
+          <input type="file" accept=".csv" (change)="onCsvFileChange($event)" id="csvInput" class="file-input">
+          <label for="csvInput" class="file-label">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>{{ csvFile ? csvFile.name : 'Click to select CSV file' }}</span>
+          </label>
+        </div>
+
+        <!-- CSV Preview -->
+        <div class="csv-preview" *ngIf="csvPreview.length > 0">
+          <p class="preview-label">Preview (first 5 rows):</p>
+          <table class="preview-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Password</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let row of csvPreview">
+                <td>{{ row.name }}</td>
+                <td>{{ row.email }}</td>
+                <td>{{ row.password ? '••••••' : '⚠ missing' }}</td>
+                <td><span [ngClass]="getRoleBadgeClass(row.role)" class="role-badge">{{ getRoleLabel(row.role) }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bulk Result -->
+        <div class="bulk-result" *ngIf="bulkResult">
+          <div class="result-row success">✓ Created: {{ bulkResult.created.length }} user(s)</div>
+          <div class="result-row warn"    *ngIf="bulkResult.skipped.length > 0">⚠ Skipped (already exists): {{ bulkResult.skipped.join(', ') }}</div>
+          <div class="result-row error"   *ngIf="bulkResult.errors.length > 0">✕ Errors: {{ bulkResult.errors.length }}</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeAddUserModal()">Cancel</button>
+      <button class="btn-primary" (click)="submitSingleUser()" *ngIf="addUserMode === 'single'" [disabled]="addUserLoading">
+        {{ addUserLoading ? 'Creating…' : 'Create User' }}
+      </button>
+      <button class="btn-primary" (click)="submitBulkUsers()" *ngIf="addUserMode === 'bulk'" [disabled]="bulkLoading || !csvFile">
+        {{ bulkLoading ? 'Importing…' : 'Import Users' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Edit Role -->
+<div class="modal-overlay" *ngIf="showEditRoleModal" (click)="closeEditRole()">
+  <div class="modal modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit Role</h2>
+      <button class="btn-close" (click)="closeEditRole()">×</button>
+    </div>
+    <div class="modal-body" *ngIf="userToEdit">
+      <p class="modal-info">Changing role for <strong>{{ userToEdit.name }}</strong></p>
+      <div class="form-field">
+        <label>New Role</label>
+        <select [(ngModel)]="editRole" class="form-input">
+          <option value="layer1">Requester (Layer 1)</option>
+          <option value="layer2">Tech Support (Layer 2)</option>
+          <option value="layer3">Admin (Layer 3)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeEditRole()">Cancel</button>
+      <button class="btn-primary" (click)="saveRole()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Delete Confirm -->
+<div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="cancelDelete()">
+  <div class="modal modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header danger-header">
+      <h2>Delete User</h2>
+      <button class="btn-close" (click)="cancelDelete()">×</button>
+    </div>
+    <div class="modal-body" *ngIf="userToDelete">
+      <p>Are you sure you want to delete <strong>{{ userToDelete.name }}</strong>?</p>
+      <p class="warn-text">This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cancelDelete()">Cancel</button>
+      <button class="btn-danger"    (click)="executeDeleteUser()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Approve Confirm -->
+<div class="modal-overlay" *ngIf="showApproveConfirm" (click)="cancelApprove()">
+  <div class="modal modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Approve & Close</h2>
+      <button class="btn-close" (click)="cancelApprove()">×</button>
+    </div>
+    <div class="modal-body" *ngIf="requestToApprove">
+      <p>Close request <strong>{{ requestToApprove.title }}</strong>?</p>
+      <p class="modal-info">This marks it as fully resolved and closed.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cancelApprove()">Cancel</button>
+      <button class="btn-primary"   (click)="confirmApprove()">Confirm Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Request Detail -->
+<div class="modal-overlay" *ngIf="showRequestModal" (click)="closeRequestModal()">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()" *ngIf="selectedRequest">
+    <div class="modal-header">
+      <h2>{{ selectedRequest.title }}</h2>
+      <button class="btn-close" (click)="closeRequestModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-item"><label>ID</label><code>{{ selectedRequest._id }}</code></div>
+        <div class="detail-item"><label>Status</label><span [ngClass]="getStatusClass(selectedRequest.status)" class="status-badge">{{ formatStatus(selectedRequest.status) }}</span></div>
+        <div class="detail-item"><label>Section</label><span class="section-badge">{{ selectedRequest.section }}</span></div>
+        <div class="detail-item"><label>Priority</label><span [ngClass]="getPriorityClass(selectedRequest.priority)" class="priority-badge">{{ selectedRequest.priority | uppercase }}</span></div>
+        <div class="detail-item"><label>Bug Type</label><span>{{ selectedRequest.bugType }}</span></div>
+        <div class="detail-item"><label>Created</label><span>{{ formatDate(selectedRequest.createdAt) }}</span></div>
+        <div class="detail-item"><label>Submitted By</label><span>{{ selectedRequest.createdBy?.name || '—' }}</span></div>
+        <div class="detail-item"><label>Assigned To</label><span>{{ selectedRequest.assignedTo?.name || 'Unassigned' }}</span></div>
+      </div>
+      <div class="detail-section">
+        <h3>Description</h3>
+        <p>{{ selectedRequest.description }}</p>
+      </div>
+      <div class="detail-section" *ngIf="selectedRequest.timeline?.length">
+        <h3>Timeline</h3>
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let item of selectedRequest.timeline">
+            <span class="timeline-dot"></span>
+            <div class="timeline-content">
+              <p class="timeline-action">{{ item.action }}</p>
+              <p class="timeline-user" *ngIf="item.user">by {{ item.user.name }}</p>
+              <p class="timeline-date">{{ formatDate(item.date) }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeRequestModal()">Close</button>
+      <button class="btn-primary" (click)="approveRequest(selectedRequest); closeRequestModal()"
+              *ngIf="selectedRequest.status === 'resolved'">✓ Approve & Close</button>
+    </div>
+  </div>
+</div>

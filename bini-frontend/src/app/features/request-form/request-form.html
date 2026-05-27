@@ -1,0 +1,26 @@
+<div class="form-container">
+  <h2>Create BINI Request</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+
+    <input
+      type="text"
+      placeholder="Title"
+      formControlName="title"
+    />
+
+    <textarea
+      placeholder="Description"
+      formControlName="description"
+    ></textarea>
+
+    <select formControlName="priority">
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
+
+    <button type="submit">Submit</button>
+
+  </form>
+</div>

@@ -1,0 +1,302 @@
+<div class="nontech-dashboard">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>Administrative Requests Dashboard</h1>
+      <p class="subtitle">Manage HR, Finance, and General requests</p>
+    </div>
+    <div class="header-actions">
+      <button (click)="exportToCSV()" class="btn btn-export" *ngIf="requests.length > 0">
+        ↓ Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Alert -->
+  <div class="alert alert-error" *ngIf="error">
+    <span>{{ error }}</span>
+    <button (click)="error = null" class="btn-dismiss">×</button>
+  </div>
+
+  <!-- Bulk Actions Bar -->
+  <div class="bulk-actions-bar" *ngIf="selectedRequestIds.size > 0">
+    <span class="selected-count">{{ selectedRequestIds.size }} request(s) selected</span>
+    <div class="action-buttons">
+      <button (click)="openBulkActionsModal()" class="btn btn-primary btn-small">
+        ⚙ Bulk Actions
+      </button>
+      <button (click)="selectedRequestIds.clear()" class="btn btn-secondary btn-small">
+        Clear Selection
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="filters-section">
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search requests..."
+        (input)="onSearch($any($event.target).value)"
+        class="search-input"
+      >
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="filter-group">
+      <select [(ngModel)]="statusFilter" (ngModelChange)="onStatusChange($event)" class="filter-select">
+        <option value="all">All Status</option>
+        <option value="open">Open</option>
+        <option value="assigned">Assigned</option>
+        <option value="in_progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+
+      <select [(ngModel)]="sectionFilter" (ngModelChange)="onSectionChange($event)" class="filter-select">
+        <option value="all">All Sections</option>
+        <option value="BINI">BINI</option>
+        <option value="W2F">W2F</option>
+        <option value="General">General</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading requests...</p>
+  </div>
+
+  <!-- Requests Table -->
+  <div class="requests-table-section" *ngIf="!loading">
+    <table class="requests-table">
+      <thead>
+        <tr>
+          <th class="checkbox-col">
+            <input
+              type="checkbox"
+              [checked]="allSelected"
+              [indeterminate]="someSelected"
+              (change)="toggleSelectAll()"
+              class="checkbox"
+            >
+          </th>
+          <th>Request ID</th>
+          <th>Title</th>
+          <th>Section</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Assigned To</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="table-row" *ngFor="let req of filteredRequests">
+          <td class="checkbox-col">
+            <input
+              type="checkbox"
+              [checked]="isSelected(req._id)"
+              (change)="toggleRequestSelection(req._id)"
+              class="checkbox"
+            >
+          </td>
+          <td class="cell-id">
+            <code>{{ req._id | slice: 0: 8 }}</code>
+          </td>
+          <td class="cell-title">
+            <strong>{{ req.title }}</strong>
+            <p class="cell-description">{{ req.description | slice: 0: 50 }}...</p>
+          </td>
+          <td>
+            <span class="section-badge">{{ req.section }}</span>
+          </td>
+          <td>
+            <span [ngClass]="getStatusClass(req.status)" class="status-badge">
+              {{ formatStatus(req.status) }}
+            </span>
+          </td>
+          <td>
+            <span class="priority-badge" [style.background]="getPriorityColor(req.priority)">
+              {{ req.priority | uppercase }}
+            </span>
+          </td>
+          <td>
+            <span class="assigned-to">{{ req.assignedTo?.name || '—' }}</span>
+          </td>
+          <td class="cell-date">
+            <span class="date">{{ formatDate(req.createdAt) }}</span>
+            <span class="relative-time">{{ getTimeElapsed(req.createdAt) }}</span>
+          </td>
+          <td class="cell-actions">
+            <button (click)="viewRequest(req)" class="btn-icon">View</button>
+          </td>
+        </tr>
+
+        <!-- Empty State -->
+        <tr *ngIf="filteredRequests.length === 0">
+          <td colspan="9" class="empty-state">
+            <p>No requests found</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="!loading && filteredRequests.length > 0">
+    <button
+      (click)="goToPage(currentPage - 1)"
+      [disabled]="currentPage === 1"
+      class="pagination-btn"
+    >
+      ← Prev
+    </button>
+
+    <div class="pagination-pages">
+      <button
+        *ngFor="let page of paginationArray"
+        (click)="goToPage(+page)"
+        [class.active]="page === currentPage"
+        [class.disabled]="page === '...'"
+        [disabled]="page === '...'"
+        class="pagination-page"
+      >
+        {{ page }}
+      </button>
+    </div>
+
+    <button
+      (click)="goToPage(currentPage + 1)"
+      [disabled]="currentPage === totalPages"
+      class="pagination-btn"
+    >
+      Next →
+    </button>
+  </div>
+
+  <!-- Request Detail Modal -->
+  <div class="modal-overlay" *ngIf="showDetailModal" (click)="closeDetailModal()">
+    <div class="modal" (click)="$event.stopPropagation()" *ngIf="selectedRequest">
+      <div class="modal-header">
+        <h2>{{ selectedRequest.title }}</h2>
+        <button (click)="closeDetailModal()" class="btn-close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Request ID</label>
+            <code>{{ selectedRequest._id }}</code>
+          </div>
+          <div class="detail-item">
+            <label>Status</label>
+            <span [ngClass]="getStatusClass(selectedRequest.status)" class="status-badge">
+              {{ formatStatus(selectedRequest.status) }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <label>Section</label>
+            <span class="section-badge">{{ selectedRequest.section }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Priority</label>
+            <span class="priority-badge" [style.background]="getPriorityColor(selectedRequest.priority)">
+              {{ selectedRequest.priority | uppercase }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <label>Created</label>
+            <span>{{ formatDate(selectedRequest.createdAt) }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Created By</label>
+            <span>{{ selectedRequest.createdBy.name }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Assigned To</label>
+            <span>{{ selectedRequest.assignedTo?.name || 'Unassigned' }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Bug Type</label>
+            <span>{{ selectedRequest.bugType }}</span>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Description</h3>
+          <p>{{ selectedRequest.description }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h3>Timeline</h3>
+          <div class="timeline">
+            <div class="timeline-item" *ngFor="let item of selectedRequest.timeline">
+              <span class="timeline-dot"></span>
+              <div class="timeline-content">
+                <p class="timeline-action">{{ item.action }}</p>
+                <p class="timeline-user" *ngIf="item.user">by {{ item.user.name }}</p>
+                <p class="timeline-date">{{ formatDate(item.date) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeDetailModal()" class="btn btn-secondary">Close</button>
+        <button
+          (click)="markResolved(selectedRequest._id)"
+          class="btn btn-success"
+          *ngIf="selectedRequest.status === 'in_progress' || selectedRequest.status === 'assigned'"
+        >
+          Mark Resolved
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Actions Modal -->
+  <div class="modal-overlay" *ngIf="showBulkActionsModal" (click)="closeBulkActionsModal()">
+    <div class="modal bulk-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Bulk Actions</h2>
+        <button (click)="closeBulkActionsModal()" class="btn-close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="info-text">Applying actions to {{ selectedRequestIds.size }} request(s)</p>
+
+        <div class="form-group">
+          <label>Mark as Status</label>
+          <select [(ngModel)]="bulkStatus" class="form-select">
+            <option value="">-- No change --</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Assign To Tech User</label>
+          <select [(ngModel)]="bulkAssignTo" class="form-select">
+            <option [value]="null">-- No change --</option>
+            <option *ngFor="let user of techUsers" [value]="user._id">
+              {{ user.name }} ({{ user.email }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeBulkActionsModal()" class="btn btn-secondary">Cancel</button>
+        <button (click)="executeBulkAction()" class="btn btn-primary">
+          Apply to {{ selectedRequestIds.size }} Request(s)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

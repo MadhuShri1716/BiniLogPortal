@@ -1,0 +1,323 @@
+<div class="tech-dashboard">
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>Tech Support Dashboard</h1>
+      <p class="subtitle">Manage requests, track progress, and resolve issues</p>
+    </div>
+    <div class="header-stats" *ngIf="stats">
+      <div class="stat-card">
+        <span class="stat-value">{{ stats.open }}</span>
+        <span class="stat-label">Open</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ stats.inProgress }}</span>
+        <span class="stat-label">In Progress</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ stats.resolved }}</span>
+        <span class="stat-label">Resolved</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ myTasks.length }}</span>
+        <span class="stat-label">My Tasks</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">
+    <span>{{ error }}</span>
+    <button (click)="error = null" class="btn-dismiss">×</button>
+  </div>
+
+  <div class="my-tasks-section" *ngIf="myTasks.length > 0">
+    <h2>My Assigned Tasks</h2>
+    <div class="task-cards">
+      <div class="task-card" *ngFor="let task of myTasks.slice(0, 3)">
+        <div class="task-header">
+          <h4>{{ task.title }}</h4>
+          <span [ngClass]="getStatusClass(task.status)" class="status-badge">
+            {{ formatStatus(task.status) }}
+          </span>
+        </div>
+        <p class="task-description">{{ task.description | slice: 0: 80 }}...</p>
+        <div class="task-meta">
+          <span class="priority" [ngClass]="getPriorityClass(task.priority)">
+            {{ task.priority }}
+          </span>
+          <span class="section">{{ task.section }}</span>
+        </div>
+        <div class="task-actions">
+          <button (click)="startWork(task._id)" class="btn-small btn-primary"
+                  *ngIf="task.status === 'assigned'">
+            Start Work
+          </button>
+          <button (click)="markResolved(task._id)" class="btn-small btn-success"
+                  *ngIf="task.status === 'in_progress'">
+            Mark Resolved
+          </button>
+          <button (click)="viewRequest(task)" class="btn-small btn-secondary">
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-section">
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search by title, ID, or description..."
+        (input)="onSearch($any($event.target).value)"
+        class="search-input"
+      >
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="filter-group">
+      <!-- ✅ FIX: Changed [ngModel] to [(ngModel)] for proper two-way binding.
+           One-way [ngModel] caused the displayed option to drift out of sync
+           with the component value, making "All Status" appear inside "Open". -->
+      <select [(ngModel)]="statusFilter" (ngModelChange)="onStatusChange($event)" class="filter-select">
+        <option value="all">All Status</option>
+        <option value="open">Open</option>
+        <option value="assigned">Assigned</option>
+        <option value="in_progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+
+      <select [(ngModel)]="sectionFilter" (ngModelChange)="onSectionChange($event)" class="filter-select">
+        <option value="all">All Sections</option>
+        <option value="BINI">BINI</option>
+        <option value="W2F">W2F</option>
+        <option value="General">General</option>
+      </select>
+
+      <select [(ngModel)]="priorityFilter" (ngModelChange)="onPriorityChange($event)" class="filter-select">
+        <option value="all">All Priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading requests...</p>
+  </div>
+
+  <div class="requests-table-section" *ngIf="!loading">
+    <table class="requests-table">
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Title</th>
+          <th>Section</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Bug Type</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="table-row" *ngFor="let req of filteredRequests; let i = index">
+          <td class="cell-id">
+            <code>{{ req._id | slice: 0: 8 }}...</code>
+          </td>
+          <td class="cell-title">
+            <strong>{{ req.title }}</strong>
+            <p class="cell-description">{{ req.description | slice: 0: 50 }}...</p>
+          </td>
+          <td>
+            <span class="section-badge">{{ req.section }}</span>
+          </td>
+          <td>
+            <span [ngClass]="getPriorityClass(req.priority)" class="priority-badge">
+              {{ req.priority | uppercase }}
+            </span>
+          </td>
+          <td>
+            <span [ngClass]="getStatusClass(req.status)" class="status-badge">
+              {{ formatStatus(req.status) }}
+            </span>
+          </td>
+          <td>{{ req.bugType }}</td>
+          <td class="cell-date">
+            <span class="date">{{ formatDate(req.createdAt) }}</span>
+            <span class="relative-time">{{ getTimeElapsed(req.createdAt) }}</span>
+          </td>
+          <td class="cell-actions">
+            <div class="action-buttons">
+              <button
+                (click)="selfAssignRequest(req._id)"
+                class="btn-icon"
+                title="Self-Assign"
+                *ngIf="req.status === 'open' && !req.assignedTo"
+              >
+                ✓ Assign
+              </button>
+              <button
+                (click)="startWork(req._id)"
+                class="btn-icon"
+                title="Start Work"
+                *ngIf="req.status === 'assigned'"
+              >
+                ▶ Start
+              </button>
+              <button
+                (click)="viewRequest(req)"
+                class="btn-icon btn-primary"
+                title="View Details"
+              >
+                →
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredRequests.length === 0">
+          <td colspan="8" class="empty-state">
+            <p>No requests found</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && filteredRequests.length > 0">
+    <button
+      (click)="goToPage(currentPage - 1)"
+      [disabled]="currentPage === 1"
+      class="pagination-btn"
+    >
+      ← Prev
+    </button>
+
+    <div class="pagination-pages">
+      <button
+        *ngFor="let page of paginationArray"
+        (click)="goToPage(page)"
+        [class.active]="page === currentPage"
+        [class.disabled]="page === '...'"
+        [disabled]="page === '...'"
+        class="pagination-page"
+      >
+        {{ page }}
+      </button>
+    </div>
+
+    <button
+      (click)="goToPage(currentPage + 1)"
+      [disabled]="currentPage === totalPages"
+      class="pagination-btn"
+    >
+      Next →
+    </button>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showDetailModal" (click)="closeDetailModal()">
+    <div class="modal" (click)="$event.stopPropagation()" *ngIf="selectedRequest">
+      <div class="modal-header">
+        <h2>{{ selectedRequest.title }}</h2>
+        <button (click)="closeDetailModal()" class="btn-close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Request ID</label>
+            <code>{{ selectedRequest._id }}</code>
+          </div>
+          <div class="detail-item">
+            <label>Status</label>
+            <span [ngClass]="getStatusClass(selectedRequest.status)" class="status-badge">
+              {{ formatStatus(selectedRequest.status) }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <label>Section</label>
+            <span class="section-badge">{{ selectedRequest.section }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Priority</label>
+            <span [ngClass]="getPriorityClass(selectedRequest.priority)" class="priority-badge">
+              {{ selectedRequest.priority | uppercase }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <label>Bug Type</label>
+            <span>{{ selectedRequest.bugType }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Created</label>
+            <span>{{ formatDate(selectedRequest.createdAt) }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Created By</label>
+            <span>{{ selectedRequest.createdBy.name }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Assigned To</label>
+            <span>{{ selectedRequest.assignedTo?.name || 'Unassigned' }}</span>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Description</h3>
+          <p>{{ selectedRequest.description }}</p>
+        </div>
+
+        <div class="detail-section" *ngIf="selectedRequest.screenshot">
+          <h3>Screenshot</h3>
+          <img [src]="'http://localhost:5000/uploads/' + selectedRequest.screenshot"
+               alt="Request screenshot" class="screenshot-preview">
+        </div>
+
+        <div class="detail-section">
+          <h3>Timeline</h3>
+          <div class="timeline">
+            <div class="timeline-item" *ngFor="let item of selectedRequest.timeline">
+              <span class="timeline-dot"></span>
+              <div class="timeline-content">
+                <p class="timeline-action">{{ item.action }}</p>
+                <p class="timeline-user" *ngIf="item.user">by {{ item.user.name }}</p>
+                <p class="timeline-date">{{ formatDate(item.date) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeDetailModal()" class="btn btn-secondary">Close</button>
+        <button
+          (click)="startWork(selectedRequest._id)"
+          class="btn btn-primary"
+          *ngIf="selectedRequest.status === 'assigned'"
+        >
+          Start Work
+        </button>
+        <button
+          (click)="markResolved(selectedRequest._id)"
+          class="btn btn-success"
+          *ngIf="selectedRequest.status === 'in_progress'"
+        >
+          Mark Resolved
+        </button>
+        <button
+          (click)="rejectRequest(selectedRequest._id)"
+          class="btn btn-danger"
+          *ngIf="selectedRequest.status === 'assigned'"
+        >
+          Reject Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

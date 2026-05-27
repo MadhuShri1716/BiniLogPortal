@@ -1,0 +1,101 @@
+<div class="login-wrapper">
+
+  <!-- LEFT SIDE -->
+  <div class="left-placeholder">
+
+    <!-- top: logo -->
+    <div class="left-top">
+      <div class="logo-icon">BP</div>
+      <span class="logo-name">BINI Portal</span>
+    </div>
+
+    <!-- middle: headline -->
+    <div class="left-middle">
+      <h1>Track issues.<br>Resolve <span>faster.</span></h1>
+      <p>Issue tracking and request management built for your team. Assign, monitor, and close tickets seamlessly.</p>
+    </div>
+
+    <!-- bottom: stats -->
+    <div class="left-bottom">
+      <div class="stat-item">
+        <span class="stat-num">81+</span>
+        <span class="stat-label">Requests</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Sections</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">4</span>
+        <span class="stat-label">Members</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT SIDE — unchanged from your existing code -->
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <div class="icon-box">BP</div>
+        <div>
+          <h2>Sign In</h2>
+          <p>Access your account to continue</p>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="role-label">I am a</div>
+
+      <div class="role-toggle">
+        <button
+          type="button"
+          [class.active]="selectedRole === 'layer2'"
+          (click)="selectRole('layer2')">
+          Tech
+        </button>
+        <button
+          type="button"
+          [class.active]="selectedRole === 'layer1'"
+          (click)="selectRole('layer1')">
+          Non-Tech
+        </button>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <div class="form-field">
+          <label>Email Address</label>
+          <input
+            type="email"
+            placeholder="your.email@example.com"
+            formControlName="email"
+          />
+        </div>
+
+        <div class="form-field">
+          <label>Password</label>
+          <input
+            type="password"
+            placeholder="Enter your password"
+            formControlName="password"
+          />
+        </div>
+
+        <div class="extra-row">
+          <span>Remember me</span>
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button class="signin-btn" type="submit">
+          Sign In →
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

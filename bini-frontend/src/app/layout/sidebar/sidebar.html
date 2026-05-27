@@ -1,0 +1,53 @@
+<div class="sidebar">
+
+  <!-- LOGO -->
+  <div class="logo">
+    <div class="logo-icon">BP</div>
+    <div class="logo-texts">
+      <span class="logo-name">BINI Portal</span>
+      <span class="logo-sub">Issue Tracker</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-section">
+    <span class="nav-label">Main Menu</span>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a routerLink="/bini" routerLinkActive="active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        BINI
+      </a>
+      <a routerLink="/w2f" routerLinkActive="active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        W2F
+      </a>
+      <a routerLink="/general" routerLinkActive="active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        General
+      </a>
+    </nav>
+  </div>
+
+  <!-- USER -->
+  <div class="user-section">
+    <div class="user-card">
+      <!-- ✅ FIX: real initials from JWT -->
+      <div class="avatar">{{ userInitials }}</div>
+      <div class="user-info">
+        <!-- ✅ FIX: real name and role from JWT -->
+        <span class="user-name">{{ userName }}</span>
+        <span class="user-role">{{ formatRole(userRole) }}</span>
+      </div>
+    </div>
+    <!-- ✅ FIX: wired up (click) to signOut() -->
+    <button class="sign-out-btn" (click)="signOut()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,49 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  --primary:        #7c3aed;
+  --primary-light:  #a78bfa;
+  --primary-dark:   #5b21b6;
+  --success-bg:     #052e16;
+  --warning-bg:     #2d1e00;
+  --danger-bg:      #2d0a0a;
+  --status-open:     #a78bfa;
+  --status-assigned: #06b6d4;
+  --status-progress: #f59e0b;
+  --status-resolved: #4ade80;
+  --status-closed:   #6b7280;
+  --bg:           #0d0d0d;
+  --bg-card:      #111111;
+  --bg-elevated:  #161616;
+  --bg-hover:     #1a1a1a;
+  --bg-input:     #1a1a1a;
+  --border:       #1f1f1f;
+  --border-light: #2a2a2a;
+  --text-primary:   #ffffff;
+  --text-secondary: #888888;
+  --text-tertiary:  #555555;
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --font: 'Inter', sans-serif;
+  --font-mono: 'SF Mono', Monaco, Consolas, monospace;
+}
+
+.layout {
+  display: flex;
+  height: 100vh;
+  background: #0d0d0d; /* ← was #0b1220 (navy), now matches pure black */
+  color: white;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.page-content {
+  padding: 30px;
+  overflow-y: auto;
+}

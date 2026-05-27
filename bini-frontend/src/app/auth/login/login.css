@@ -1,0 +1,327 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.login-wrapper {
+  display: flex;
+  height: 100vh;
+  background: #0d0d0d;
+  font-family: 'Inter', sans-serif;
+  color: #ffffff;
+}
+
+/* ── LEFT SIDE ── */
+.left-placeholder {
+  flex: 1;
+  background: #0d0d0d;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 52px;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid #1a1a1a;
+}
+
+/* big faded BINI background text */
+.left-placeholder::after {
+  content: 'BINI';
+  position: absolute;
+  bottom: -30px;
+  left: -10px;
+  font-size: 280px;
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+  letter-spacing: -12px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* subtle purple glow top right */
+.left-placeholder::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(124,58,237,0.10) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── LEFT TOP: logo ── */
+.left-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.left-top .logo-icon {
+  width: 40px;
+  height: 40px;
+  background: #7c3aed;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.left-top .logo-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.left-placeholder {
+  justify-content: space-between;  /* keep */
+}
+
+.left-middle {
+  position: absolute;
+  top: 50%;
+  left: 350px;
+  right: 52px;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+.left-middle h1 {
+  font-size: 40px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+.left-middle h1 span {
+  color: #7c3aed;
+}
+
+.left-middle p {
+  font-size: 14px;
+  color: #555555;
+  line-height: 1.7;
+  max-width: 340px;
+}
+
+/* ── LEFT BOTTOM: stats ── */
+.left-bottom {
+  display: flex;
+  gap: 36px;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #555555;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+/* ── RIGHT SIDE ── */
+.auth-container {
+  width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  border-left: 1px solid #1f1f1f;
+  background: #111111;
+}
+
+.auth-card {
+  width: 100%;
+}
+
+/* ── HEADER ── */
+.auth-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #7c3aed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.auth-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+}
+
+.auth-header p {
+  font-size: 0.8rem;
+  color: #555555;
+  margin: 0;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: #1f1f1f;
+  margin-bottom: 28px;
+}
+
+/* ── ROLE LABEL ── */
+.role-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #555555;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+/* ── ROLE TOGGLE ── */
+.role-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  background: #0d0d0d;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid #1f1f1f;
+}
+
+.role-toggle button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #555555;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s ease;
+}
+
+.role-toggle button:hover {
+  color: #888888;
+  background: #161616;
+}
+
+.role-toggle button.active {
+  background: #7c3aed;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ── FORM FIELDS ── */
+.form-field {
+  margin-bottom: 18px;
+}
+
+.form-field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #555555;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.form-field input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 7px;
+  border: 1px solid #2a2a2a;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.form-field input::placeholder { color: #555555; }
+
+.form-field input:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+/* ── EXTRA ROW ── */
+.extra-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  margin-bottom: 24px;
+  color: #555555;
+}
+
+.extra-row a {
+  color: #7c3aed;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.12s;
+}
+
+.extra-row a:hover { color: #a78bfa; }
+
+/* ── SIGN IN BUTTON ── */
+.signin-btn {
+  width: 100%;
+  padding: 11px;
+  border-radius: 7px;
+  border: none;
+  background: #7c3aed;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  letter-spacing: 0.01em;
+}
+
+.signin-btn:hover { background: #6d28d9; }
+.signin-btn:active { transform: scale(0.99); }

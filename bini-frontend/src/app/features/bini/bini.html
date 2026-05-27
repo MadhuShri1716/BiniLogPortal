@@ -1,0 +1,256 @@
+<div class="bini-page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h2>BINI Requests</h2>
+      <p class="subtitle">Track and manage all BINI-related logs efficiently.</p>
+    </div>
+    <button class="new-btn" (click)="openModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Request
+    </button>
+  </div>
+
+  <!-- STATUS SUMMARY -->
+  <div class="status-summary">
+
+    <div class="summary-card open" (click)="setFilter('open')">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="card-info">
+        <span class="card-label">Open</span>
+        <span class="card-count">{{ getCount('open') }}</span>
+      </div>
+    </div>
+
+    <div class="summary-card in_progress" (click)="setFilter('in_progress')">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </div>
+      <div class="card-info">
+        <span class="card-label">In Progress</span>
+        <span class="card-count">{{ getCount('in_progress') }}</span>
+      </div>
+    </div>
+
+    <div class="summary-card resolved" (click)="setFilter('resolved')">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="card-info">
+        <span class="card-label">Resolved</span>
+        <span class="card-count">{{ getCount('resolved') }}</span>
+      </div>
+    </div>
+
+    <div class="summary-card total" (click)="setFilter('all')">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </div>
+      <div class="card-info">
+        <span class="card-label">Total</span>
+        <span class="card-count">{{ requests.length }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="filter-tabs">
+    <button [class.active]="activeFilter === 'all'"         (click)="setFilter('all')">All</button>
+    <button [class.active]="activeFilter === 'open'"        (click)="setFilter('open')">Open</button>
+    <button [class.active]="activeFilter === 'in_progress'" (click)="setFilter('in_progress')">In Progress</button>
+    <button [class.active]="activeFilter === 'resolved'"    (click)="setFilter('resolved')">Resolved</button>
+  </div>
+
+  <!-- REQUEST LIST -->
+  <div class="request-list">
+
+    @if (displayedRequests.length === 0 && !loading) {
+      <div class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <p>No requests found.</p>
+      </div>
+    }
+
+    @for (req of displayedRequests; track req._id) {
+      <div class="request-card">
+
+        <!-- CARD HEADER -->
+        <div class="card-header">
+          <div class="card-title-row">
+            <span class="status-dot" [ngClass]="req.status"></span>
+            <h3>{{ req.title }}</h3>
+          </div>
+
+          <div class="header-actions">
+
+            <span class="status-badge" [ngClass]="req.status">
+              {{ req.status === 'in_progress' ? 'In Progress' : req.status }}
+            </span>
+
+            <!-- LAYER1 ASSIGN -->
+            @if (currentUser?.role === 'layer1' && req.status === 'open') {
+              <div class="assign-section">
+                <select class="tech-select" [(ngModel)]="selectedTech[req._id]">
+                  <option value="">Select Tech</option>
+                  @for (tech of techUsers; track tech._id) {
+                    <option [value]="tech._id">{{ tech.name }}</option>
+                  }
+                </select>
+                <button class="assign-btn" (click)="assignTech(req._id)">Assign</button>
+              </div>
+            }
+
+            <!-- TECH / ADMIN MENU -->
+            @if (canUseDropdown()) {
+              <div class="menu-wrapper">
+                <button class="menu-btn"
+                        (click)="toggleMenu(req._id); $event.stopPropagation()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+                  </svg>
+                </button>
+                @if (activeMenu === req._id) {
+                  <div class="dropdown" (click)="$event.stopPropagation()">
+                    @if (req.status === 'open') {
+                      <div class="dropdown-item" (click)="assignToMe(req._id); $event.stopPropagation()">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Assign to Me
+                      </div>
+                    }
+                    @if (req.status === 'in_progress') {
+                      <div class="dropdown-item" (click)="markResolved(req._id); $event.stopPropagation()">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        Mark as Resolved
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+          </div>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <p class="description" [class.expanded]="req.isExpanded" (click)="toggleCard(req)">
+          {{ req.description }}
+        </p>
+
+        <!-- SCREENSHOT -->
+        @if (req.isExpanded && req.screenshot) {
+          <div class="image-section">
+            <img [src]="'http://localhost:5000/uploads/' + req.screenshot" class="bug-image">
+          </div>
+        }
+
+        <!-- META -->
+        <div class="meta">
+
+          <div class="meta-item">
+            <span class="label">Priority</span>
+            <span class="priority-pill" [ngClass]="req.priority">{{ req.priority }}</span>
+          </div>
+
+          <div class="meta-item">
+            <span class="label">Created By</span>
+            <span class="value">{{ req.createdBy?.name }}</span>
+          </div>
+
+          @if (req.assignedBy) {
+            <div class="meta-item">
+              <span class="label">Assigned By</span>
+              <span class="value">{{ req.assignedBy?.name }}</span>
+            </div>
+          }
+
+          @if (req.assignedTo) {
+            <div class="meta-item">
+              <span class="label">Assigned To</span>
+              <span class="value">{{ req.assignedTo?.name || req.assignedTo }}</span>
+            </div>
+          }
+
+          <div class="meta-item">
+            <span class="label">Date</span>
+            <span class="value">{{ req.createdAt | date:'mediumDate' }}</span>
+          </div>
+
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>
+
+<!-- MODAL -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>New Request</h3>
+        <button class="modal-close" (click)="closeModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" placeholder="Enter request title" [(ngModel)]="newRequest.title" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea placeholder="Describe the issue in detail" [(ngModel)]="newRequest.description"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Priority</label>
+          <select [(ngModel)]="newRequest.priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bug Type</label>
+          <select [(ngModel)]="newRequest.bugType">
+            <option value="UI Bug">UI Bug</option>
+            <option value="Functional Bug">Functional Bug</option>
+            <option value="Performance Issue">Performance Issue</option>
+            <option value="Security Issue">Security Issue</option>
+            <option value="Crash">Crash</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Screenshot</label>
+        <input type="file" (change)="onFileSelected($event)" />
+      </div>
+
+      @if (imagePreview) {
+        <img [src]="imagePreview" class="preview-img" />
+      }
+
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+        <button class="btn-submit" (click)="createRequest()">Submit Request</button>
+      </div>
+
+    </div>
+  </div>
+}

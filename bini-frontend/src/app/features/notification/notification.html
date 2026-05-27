@@ -1,0 +1,39 @@
+<div class="notification-container">
+
+  @if (notifications.length === 0) {
+    <p>No notifications</p>
+  }
+
+  @for (n of notifications; track n._id) {
+
+    <div class="notification-card">
+
+      <h3>{{ n.request.title }}</h3>
+
+      <p>
+        Assigned by: {{ n.request.assignedBy?.name }}
+      </p>
+
+      <p>
+        Priority: {{ n.request.priority }}
+      </p>
+
+      <div class="actions">
+
+        <button class="start-btn"
+        (click)="startWork(n)">
+          Start Work
+        </button>
+
+        <button class="reject-btn"
+        (click)="reject(n)">
+          Reject
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
